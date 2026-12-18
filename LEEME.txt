@@ -1,8 +1,8 @@
-# NEXO 4.0 · versión preliminar · Soporte IT y CRM
+# NEXO 4.0 · Soporte IT y CRM
 
-Proyecto personal de David Quiñones con asistencia de IA. [Probar la demo pública de la versión 3](https://nexo-soporte-dq.bubblylyre16.chatgpt.site)
+Proyecto personal de David Quiñones con asistencia de IA. [Probar la demo pública de la versión 4](https://nexo-soporte-dq.bubblylyre16.chatgpt.site)
 ![Panel de NEXO con filtros de prioridad y plazos de resolución](docs/panel.png)
-## Novedades de la versión 4.0 preliminar
+## Novedades de la versión 4.0
 
 Abre Guías para buscar procedimientos por título, categoría o contenido. Puedes crear y editar artículos y consultarlos dentro de una incidencia. Elige la guía de VPN y registra en la nota únicamente las comprobaciones realizadas.
 
@@ -10,7 +10,7 @@ Pulsa Imprimir / PDF para imprimir la lista filtrada o elegir Guardar como PDF e
 
 El servidor local calcula hashes BCrypt al arrancar para sus dos usuarios en memoria. Las claves originales siguen en .env en texto claro. No compartas ese archivo ni capturas del arranque.
 
-Pruebas realizadas en la demo local con Chromium. El servidor se ha compilado y probado directamente con Java 21 y PostgreSQL 16. Quedan pendientes el empaquetado con Maven y el arranque con Docker Desktop en Windows. Para usar esta versión por separado, detén la instancia anterior y extrae el ZIP en una carpeta nueva. No reutilices su .env si prefieres una base independiente.
+Pruebas realizadas en la demo local con Chromium. El servidor se ha compilado y probado directamente con Java 21 y PostgreSQL 16. La versión candidata también se compiló y arrancó con Docker Desktop en Windows. Para usar esta versión por separado, detén la instancia anterior y extrae el ZIP en una carpeta nueva. No reutilices su .env si prefieres una base independiente.
 
 
 ## Recorrido de un caso

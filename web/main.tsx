@@ -112,7 +112,7 @@ function App({initial}:{initial:Data}){
  <article><h3>Por prioridad</h3>{priorities.map((l,i)=>{
  const n=db.tickets.filter(x=>x.p===i).length
  return <button className="bar" key={l} onClick={()=>{reset();P(i)}}>{l}<span><i style={{width:100*n/total+'%',background:[colors[3],colors[1],colors[2]][i]}}/></span>{n}</button>})}</article>
- <article className="sla"><h3>Plazo de resolución</h3><button onClick={()=>{reset();F(3)}}><strong>{active.filter(overdue).length}</strong> vencidas ›</button><small>Alta 4 h · Media 12 h · Baja 24 h</small></article></section>}
+ <article className="sla"><h3>Plazo de resolución</h3><button onClick={()=>{reset();F(3)}}><strong>{active.filter(overdue).length}</strong> {active.filter(overdue).length===1?'vencida':'vencidas'} ›</button><small>Alta 4 h · Media 12 h · Baja 24 h</small></article></section>}
  <div className="tools"><input type="search" placeholder="Buscar por nombre, ID o empresa" value={q} onChange={e=>Q(e.target.value)}/>
  {!page&&<><select aria-label="Estado" value={filter} onChange={e=>F(+e.target.value)}><option value="-1">Todos los estados</option>{[...states,'Vencida'].map((s,i)=><option key={i} value={i}>{s}</option>)}</select><select aria-label="Prioridad" value={pr} onChange={e=>P(+e.target.value)}><option value="-1">Prioridad</option>{priorities.map((s,i)=><option key={i} value={i}>{s}</option>)}</select></>}
  <button onClick={reset}>Limpiar</button><button onClick={()=>window.print()}>Imprimir / PDF</button><button onClick={csv}>↓ Exportar CSV</button></div>
