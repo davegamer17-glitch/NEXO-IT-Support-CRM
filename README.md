@@ -1,32 +1,40 @@
-# NEXO · Soporte IT y CRM básico
+# NEXO 3.0 · Soporte IT y CRM
 
-Prototipo de portfolio con seis incidencias y tres clientes ficticios. Elige un modo.
+Proyecto personal de David Quiñones con asistencia de IA. [Probar la demo](https://nexo-soporte-dq.bubblylyre16.chatgpt.site)
+![Panel de NEXO con filtros de prioridad y plazos de resolución](docs/panel.png)
 
-## Abrir la demo sin instalar nada
+## Recorrido de un caso
 
-Descomprime todo el ZIP. Entra en web y abre index.html con Chrome o Edge. Guarda los cambios en el navegador para esa ruta. Usa únicamente datos de prueba. Si cambias de ruta o borras el almacenamiento puedes perderlos.
+Un técnico recibe un aviso de fallo en la VPN. Filtra por prioridad, revisa el equipo en la ficha del cliente y documenta el diagnóstico. Al cerrar la incidencia queda registrada la solución. El panel permite comprobar el cumplimiento del plazo.
 
-## Arrancar el proyecto con servidor en Windows
+![Inventario de equipos y asignaciones de ejemplo](docs/inventario.png)
 
-1. Si solo descargaste Docker Desktop, instálalo y completa el asistente. Abre Docker Desktop con contenedores Linux y espera a que esté en marcha.
-2. En la carpeta descomprimida haz doble clic en Iniciar.bat. La primera compilación descarga dependencias y puede tardar varios minutos. No hace falta instalar Maven ni arrancar PostgreSQL por separado.
-3. Aparecerá la página de acceso en http://localhost:8080. En Username escribe david y en Password copia el valor de ADMIN_PASS que aparece en la consola después del signo igual. La cuenta consulta usa VIEW_PASS y solo puede leer y exportar.
-4. Para parar usa Detener.bat. La base de datos queda en un volumen de Docker. Mantén el archivo .env, que contiene las claves generadas. No lo compartas ni lo subas a GitHub.
-5. Si falla, abre PowerShell en esta carpeta y ejecuta docker compose ps y docker compose logs --tail 40 app. Si el puerto 8080 está ocupado, cierra el otro servicio y reintenta. No publiques registros que contengan secretos.
 
-Los dos modos tienen datos independientes. El CSV exporta solo las filas visibles. No sirve para restaurar la base de datos.
+## Probar en dos minutos
 
-## Práctica para entrevista
+Abre web/index.html en Chrome o Edge o visita la demo. Usa datos ficticios. El modo demo guarda los cambios en el navegador. Restaurar demo elimina esos cambios de Nexo. El panel muestra los totales globales. Pulsa una barra, un estado o el número de vencidas para filtrar la lista. El CSV recoge las filas visibles.
 
-Abre #106. Asigna el caso a David y selecciona En curso. Guarda y vuelve a abrirlo. Simula que un campo obligatorio del CRM no se corresponde con el formulario. Selecciona Resuelta e intenta guardar sin nota. Documenta la corrección del campo y cómo comprobarías que un contacto ficticio aparece una sola vez. Guarda, filtra por Resueltas y busca Lima. Exporta el CSV y revisa la ficha del cliente. El caso simula Zoho, sin conexión real a su API.
+1. Abre Inventario, registra un equipo con código único y asígnalo a Lima Estudio.
+2. En Clientes abre Lima Estudio y comprueba el equipo y las incidencias. Guarda tus notas antes de cambiar de ficha.
+3. En Incidencias abre el caso #106, asigna técnico, documenta la solución y marca Resuelta. Comprueba el historial y exporta el CSV.
+4. Los objetivos de resolución son 4, 12 y 24 horas naturales para prioridad alta, media y baja. Se calculan con el reloj del navegador desde el alta. Cambiar prioridad recalcula el objetivo. Reabrir mantiene la fecha original. Los registros antiguos sin fecha quedan fuera del cálculo. Los ejemplos iniciales usan fechas simuladas.
 
-## Código y pruebas
+## Windows con Docker Desktop
 
-- web/main.tsx contiene la interfaz React y la validación del cierre. Para modificar la demo ejecuta npm ci, npx tsc y npx esbuild main.tsx --bundle --minify --outfile=app.js dentro de web.
-- src/main/java/nexo/Nexo.java usa Spring Security, GET y PUT /api/data. PostgreSQL almacena el conjunto en un documento JSONB con un contador de revisión para rechazar escrituras antiguas. Es una simplificación para la demo. Para escalar separaría clientes, incidencias y notas en tablas con claves externas.
-- Para reproducir la prueba de interfaz ejecuta python -m pip install playwright, python -m playwright install chromium y python prueba.py en la carpeta principal.
-- Prueba manual del servidor. Guarda un cambio con david, reinicia y verifica que persiste. En una ventana privada inicia sesión con consulta y comprueba que no hay botón Guardar. Abre dos pestañas con david y cambia un caso en ambas. La segunda escritura debería pedir recargar.
+Descomprime el ZIP en una carpeta nueva. Para probar con datos independientes conserva el nombre NEXO3. Detén NEXO 2 con su Detener.bat para liberar el puerto 8080. Arranca Docker Desktop y ejecuta Iniciar.bat de NEXO3. La primera compilación requiere internet. Abre http://localhost:8080 y usa david con ADMIN_PASS o consulta con VIEW_PASS. Las claves están en el archivo privado .env de esa carpeta. Detener.bat conserva el volumen.
 
-## Portfolio
+## Actualización opcional conservando datos de la instalación original NEXO
 
-Para revisar el código en VS Code usa Archivo > Abrir carpeta y selecciona NEXO. Antes de publicar comprueba que .env y node_modules no se incluyen. Esta versión es para uso local. No incluye inventario, envío de correo, conexión a Zoho ni despliegue público.
+Mantén la carpeta anterior y su .env. Con la versión 2 en marcha, abre CMD en su carpeta y ejecuta:
+
+    docker compose exec -T db pg_dump -U postgres nexo > "%USERPROFILE%\\nexo-respaldo.sql"
+
+Verifica que se creó el respaldo sin errores y que contiene datos. Guárdalo fuera del repositorio. Ejecuta Detener.bat de la versión 2. Usa una copia recién extraída de NEXO3 que aún no hayas arrancado. Copia a ella el .env original de forma privada. Si el proyecto anterior se llamaba nexo, añade al final de la copia de .env una línea nueva con COMPOSE_PROJECT_NAME=nexo. Así reutilizas el volumen anterior. Ejecuta Iniciar.bat en la nueva carpeta y comprueba las fichas antes de guardar. Evita alternar versiones sobre el mismo volumen, ya que el código antiguo puede perder campos nuevos al editar. No borres volúmenes.
+
+## Desarrollo y límites
+
+React y TypeScript en web/main.tsx. En web ejecuta npm ci, npx tsc y npx esbuild main.tsx --bundle --minify --outfile=app.js para regenerar la demo local. El atributo data-demo de la página pública activa la demo estática. Docker recompila la interfaz para usar el servidor Java 21 y Spring Boot. GET y PUT /api/data leen y actualizan un documento PostgreSQL JSONB con control de revisión. Un conflicto devuelve 409. Copia tus notas y recarga.
+
+Para la prueba de interfaz ejecuta python -m pip install playwright, python -m playwright install chromium y python prueba.py desde la carpeta del proyecto. La prueba usa un perfil temporal de Chromium. No valida el servidor.
+
+Prototipo educativo de uso local. No incluye conexión real a Zoho, avisos por correo, cumplimiento contractual de SLA ni autenticación apta para producción. No publiques .env, respaldos SQL ni datos reales.

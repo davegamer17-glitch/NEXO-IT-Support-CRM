@@ -9,5 +9,5 @@ COPY src src
 COPY --from=ui /ui/index.html /ui/app.js /ui/style.css src/main/resources/static/
 RUN mvn -B package
 FROM eclipse-temurin:21-jre
-COPY --from=java /project/target/nexo-2.0.jar /app.jar
+COPY --from=java /project/target/nexo-3.0.jar /app.jar
 ENTRYPOINT ["java","-jar","/app.jar"]

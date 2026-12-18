@@ -41,7 +41,7 @@ public class Nexo {
     public Map<String,Integer> write(@RequestBody Change body, Principal user) {
         if (!user.getName().equals("david")) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         var data=body.data();
-        if (data==null || !data.path("clients").isArray() || !data.path("tickets").isArray())
+        if (data==null || !data.path("assets").isArray() || !data.path("clients").isArray() || !data.path("tickets").isArray())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         int n=db.update("update registro set contenido=cast(? as jsonb), revision=revision+1 where id=1 and revision=?",
                         data.toString(),body.revision());
