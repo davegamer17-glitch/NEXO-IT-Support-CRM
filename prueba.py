@@ -47,7 +47,22 @@ with sync_playwright() as pw:
     for width in [1366,390]:
         p.set_viewport_size({'width':width,'height':900})
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    p.evaluate("""() => {let d=JSON.parse(localStorage.nexo2);delete d.assets;d.tickets.forEach(t=>{delete t.created;delete t.closed});localStorage.nexo2=JSON.stringify(d)}""")
+    p.evaluate("""() => {let d=JSON.parse(localStorage.nexo2);delete d.guides;delete d.assets;d.tickets.forEach(t=>{delete t.created;delete t.closed});localStorage.nexo2=JSON.stringify(d)}""")
     p.reload()
     assert p.locator('.row').count()==7 and p.get_by_text('Sin fecha').count()==7
+    p.click('nav >> text=Guías')
+    p.click('.primary')
+    p.fill('[name=title]','Prueba de red')
+    p.fill('[name=topic]','Redes')
+    p.fill('[name=steps]','Verificar conexión')
+    p.click('text=Guardar')
+    p.reload()
+    p.click('nav >> text=Guías')
+    p.fill('input[type=search]','Prueba de red')
+    assert p.locator('.row').count()==1
+    assert p.pdf().startswith(b'%PDF')
+    p.click('nav >> text=Incidencias')
+    p.click('text=Fallo CRM')
+    p.select_option('dialog select:not([name])',label='Prueba de red')
+    assert 'Verificar conexión' in p.inner_text('output')
     b.close()

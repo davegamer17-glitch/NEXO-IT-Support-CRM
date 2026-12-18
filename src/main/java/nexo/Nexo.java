@@ -16,13 +16,14 @@ import org.springframework.http.HttpStatus;
 @SpringBootApplication
 @RestController
 public class Nexo {
+    private final org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder encoder = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
     public static void main(String[] args) { SpringApplication.run(Nexo.class,args); }
 
     @Bean
     InMemoryUserDetailsManager users() {
         return new InMemoryUserDetailsManager(
-            User.withUsername("david").password("{noop}"+System.getenv("ADMIN_PASS")).roles("ADMIN").build(),
-            User.withUsername("consulta").password("{noop}"+System.getenv("VIEW_PASS")).roles("VIEW").build());
+            User.withUsername("david").password("{bcrypt}"+encoder.encode(System.getenv("ADMIN_PASS"))).roles("ADMIN").build(),
+            User.withUsername("consulta").password("{bcrypt}"+encoder.encode(System.getenv("VIEW_PASS"))).roles("VIEW").build());
     }
 
     private final JdbcTemplate db;
@@ -41,7 +42,7 @@ public class Nexo {
     public Map<String,Integer> write(@RequestBody Change body, Principal user) {
         if (!user.getName().equals("david")) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         var data=body.data();
-        if (data==null || !data.path("assets").isArray() || !data.path("clients").isArray() || !data.path("tickets").isArray())
+        if (data==null || !data.path("guides").isArray() || !data.path("assets").isArray() || !data.path("clients").isArray() || !data.path("tickets").isArray())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         int n=db.update("update registro set contenido=cast(? as jsonb), revision=revision+1 where id=1 and revision=?",
                         data.toString(),body.revision());

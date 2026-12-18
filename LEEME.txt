@@ -1,6 +1,24 @@
-# NEXO 3.0 · Soporte IT y CRM
+# NEXO 4.0 · versión preliminar · Soporte IT y CRM
 
-Proyecto personal de David Quiñones con asistencia de IA. [Probar la demo](https://nexo-soporte-dq.bubblylyre16.chatgpt.site)
+Proyecto personal de David Quiñones con asistencia de IA. [Probar la demo pública de la versión 3](https://nexo-soporte-dq.bubblylyre16.chatgpt.site)
+![Panel de NEXO con filtros de prioridad y plazos de resolución](docs/panel.png)
+## Novedades de la versión 4.0 preliminar
+
+Abre Guías para buscar procedimientos por título, categoría o contenido. Puedes crear y editar artículos y consultarlos dentro de una incidencia. Elige la guía de VPN y registra en la nota únicamente las comprobaciones realizadas.
+
+Pulsa Imprimir / PDF para imprimir la lista filtrada o elegir Guardar como PDF en el navegador. En Guías también se imprimen los pasos. Usa solo datos ficticios.
+
+El servidor local calcula hashes BCrypt al arrancar para sus dos usuarios en memoria. Las claves originales siguen en .env en texto claro. No compartas ese archivo ni capturas del arranque.
+
+Pruebas realizadas en la demo local con Chromium. El servidor se ha compilado y probado directamente con Java 21 y PostgreSQL 16. Quedan pendientes el empaquetado con Maven y el arranque con Docker Desktop en Windows. Para usar esta versión por separado, detén la instancia anterior y extrae el ZIP en una carpeta nueva. No reutilices su .env si prefieres una base independiente.
+
+
+## Recorrido de un caso
+
+Un técnico recibe un aviso de fallo en la VPN. Filtra por prioridad, revisa el equipo en la ficha del cliente y documenta el diagnóstico. Al cerrar la incidencia queda registrada la solución. El panel permite comprobar el cumplimiento del plazo.
+
+![Inventario de equipos y asignaciones de ejemplo](docs/inventario.png)
+
 
 ## Probar en dos minutos
 
@@ -13,15 +31,15 @@ Abre web/index.html en Chrome o Edge o visita la demo. Usa datos ficticios. El m
 
 ## Windows con Docker Desktop
 
-Descomprime el ZIP en una carpeta nueva. Para probar con datos independientes conserva el nombre NEXO3. Detén NEXO 2 con su Detener.bat para liberar el puerto 8080. Arranca Docker Desktop y ejecuta Iniciar.bat de NEXO3. La primera compilación requiere internet. Abre http://localhost:8080 y usa david con ADMIN_PASS o consulta con VIEW_PASS. Las claves están en el archivo privado .env de esa carpeta. Detener.bat conserva el volumen.
+Descomprime el ZIP en una carpeta nueva. Para probar con datos independientes conserva el nombre NEXO4. Detén NEXO 2 con su Detener.bat para liberar el puerto 8080. Arranca Docker Desktop y ejecuta Iniciar.bat de NEXO4. La primera compilación requiere internet. Abre http://localhost:8080 y usa david con ADMIN_PASS o consulta con VIEW_PASS. Las claves están en el archivo privado .env de esa carpeta. Detener.bat conserva el volumen.
 
 ## Actualización opcional conservando datos de la instalación original NEXO
 
-Mantén la carpeta anterior y su .env. Con la versión 2 en marcha, abre CMD en su carpeta y ejecuta:
+Mantén la carpeta anterior y su .env. Con la versión anterior en marcha, abre CMD en su carpeta y ejecuta:
 
     docker compose exec -T db pg_dump -U postgres nexo > "%USERPROFILE%\\nexo-respaldo.sql"
 
-Verifica que se creó el respaldo sin errores y que contiene datos. Guárdalo fuera del repositorio. Ejecuta Detener.bat de la versión 2. Usa una copia recién extraída de NEXO3 que aún no hayas arrancado. Copia a ella el .env original de forma privada. Si el proyecto anterior se llamaba nexo, añade al final de la copia de .env una línea nueva con COMPOSE_PROJECT_NAME=nexo. Así reutilizas el volumen anterior. Ejecuta Iniciar.bat en la nueva carpeta y comprueba las fichas antes de guardar. Evita alternar versiones sobre el mismo volumen, ya que el código antiguo puede perder campos nuevos al editar. No borres volúmenes.
+Verifica que se creó el respaldo sin errores y que contiene datos. Guárdalo fuera del repositorio. Ejecuta Detener.bat de la versión anterior. Usa una copia recién extraída de NEXO4 que aún no hayas arrancado. Copia a ella el .env original de forma privada. Si el proyecto anterior se llamaba nexo, añade al final de la copia de .env una línea nueva con COMPOSE_PROJECT_NAME=nexo. Así reutilizas el volumen anterior. Ejecuta Iniciar.bat en la nueva carpeta y comprueba las fichas antes de guardar. Evita alternar versiones sobre el mismo volumen, ya que el código antiguo puede perder campos nuevos al editar. No borres volúmenes.
 
 ## Desarrollo y límites
 
@@ -30,3 +48,17 @@ React y TypeScript en web/main.tsx. En web ejecuta npm ci, npx tsc y npx esbuild
 Para la prueba de interfaz ejecuta python -m pip install playwright, python -m playwright install chromium y python prueba.py desde la carpeta del proyecto. La prueba usa un perfil temporal de Chromium. No valida el servidor.
 
 Prototipo educativo de uso local. No incluye conexión real a Zoho, avisos por correo, cumplimiento contractual de SLA ni autenticación apta para producción. No publiques .env, respaldos SQL ni datos reales.
+
+## Prueba de integración
+
+Usa exclusivamente una instancia de ensayo vacía en localhost:8080. La prueba crea una guía y comprueba su persistencia tras recargar, el rechazo de una revisión antigua (409) y la denegación de escritura al perfil consulta (403). Instala Playwright y Chromium como se indica arriba. Con el servidor iniciado, abre PowerShell en la carpeta de ensayo y ejecuta lo siguiente para usar las claves generadas por Iniciar.bat sin mostrarlas.
+
+```powershell
+Get-Content .env | ForEach-Object {
+  if ($_ -match '^(ADMIN_PASS|VIEW_PASS)=(.+)$') {
+    Set-Item -Path ("Env:" + $Matches[1]) -Value $Matches[2]
+  }
+}
+python prueba_servidor.py
+Remove-Item Env:ADMIN_PASS, Env:VIEW_PASS
+```
