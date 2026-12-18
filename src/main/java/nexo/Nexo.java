@@ -37,6 +37,7 @@ public class Nexo {
         var row=db.queryForMap("select revision, contenido::text as payload from registro where id=1");
         row.put("token",token.getToken());
         row.put("editor",canEdit(user));
+        row.put("role",hasRole(user,"ADMIN")?"ADMIN":hasRole(user,"TECH")?"TECH":"VIEW");
         return row;
     }
 
@@ -66,6 +67,17 @@ public class Nexo {
         }
     }
 
+    @GetMapping("/api/users")
+    public java.util.List<Map<String,String>> userList(Principal user) {
+        if (!hasRole(user,"ADMIN")) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        var list=new java.util.ArrayList<Map<String,String>>();
+        list.add(Map.of("username","david","role","ADMIN"));
+        list.add(Map.of("username","consulta","role","VIEW"));
+        if (System.getenv("TECH_PASS")!=null && !System.getenv("TECH_PASS").isBlank())
+            list.add(Map.of("username","tecnico","role","TECH"));
+        return list;
+    }
+
     record Change(int revision, JsonNode data) {}
     @PutMapping("/api/data")
     public Map<String,Integer> write(@RequestBody Change body, Principal user) {
@@ -73,6 +85,29 @@ public class Nexo {
         var data=body.data();
         if (data==null || !data.path("guides").isArray() || !data.path("assets").isArray() || !data.path("clients").isArray() || !data.path("tickets").isArray())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if (hasRole(user,"TECH")) {
+            var current=db.queryForMap("select revision, contenido::text as payload from registro where id=1");
+            if (((Number)current.get("revision")).intValue()!=body.revision()) {
+                audit(user,"UPDATE_DATA","CONFLICT"); throw new ResponseStatusException(HttpStatus.CONFLICT);
+            }
+            if (body.revision()==0) {
+                audit(user,"UPDATE_DATA","DENIED"); throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Administrator must initialize data");
+            }
+            try {
+                var old=new com.fasterxml.jackson.databind.ObjectMapper().readTree((String)current.get("payload"));
+                var before=old.deepCopy();
+                var after=data.deepCopy();
+                if (!(before instanceof com.fasterxml.jackson.databind.node.ObjectNode b) || !(after instanceof com.fasterxml.jackson.databind.node.ObjectNode a))
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+                b.remove(java.util.List.of("tickets","assets"));
+                a.remove(java.util.List.of("tickets","assets"));
+                if (!b.equals(a)) {
+                    audit(user,"UPDATE_DATA","DENIED"); throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Protected data");
+                }
+            } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        }
         int n=db.update("update registro set contenido=cast(? as jsonb), revision=revision+1 where id=1 and revision=?",
                         data.toString(),body.revision());
         if(n==0) { audit(user,"UPDATE_DATA","CONFLICT"); throw new ResponseStatusException(HttpStatus.CONFLICT); }
