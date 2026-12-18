@@ -54,6 +54,18 @@ public class Nexo {
         return db.queryForList("select id,fecha,usuario,operacion,resultado from auditoria order by id desc limit 200");
     }
 
+    @GetMapping("/api/health")
+    public Map<String,Object> health(Principal user) {
+        if (!hasRole(user,"ADMIN")) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        long start=System.nanoTime();
+        try {
+            db.queryForObject("select 1",Integer.class);
+            return Map.of("server","UP","database","UP","databaseMs",(System.nanoTime()-start)/1000000);
+        } catch (org.springframework.dao.DataAccessException ex) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Database unavailable");
+        }
+    }
+
     record Change(int revision, JsonNode data) {}
     @PutMapping("/api/data")
     public Map<String,Integer> write(@RequestBody Change body, Principal user) {
