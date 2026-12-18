@@ -46,6 +46,18 @@ with sync_playwright() as pw:
         assert state['editor'] is True
         assert put(tech,state['token'],state['revision'])==200
         assert tech.request.get(url+'/api/audit').status==403
+    assert viewer.request.get(url+'/api/users').status==403
+    accounts=page.request.get(url+'/api/users')
+    assert accounts.status==200
+    assert all(set(a)=={'username','role'} for a in accounts.json())
+    if tech:
+        assert tech.request.get(url+'/api/users').status==403
+        state=tech.request.get(api).json()
+        changed=json.loads(state['payload'])
+        changed['guides']=[]
+        assert changed!=json.loads(state['payload'])
+        assert tech.request.put(api,headers={'X-CSRF-TOKEN':state['token']},data={'revision':state['revision'],'data':changed}).status==403
+        assert tech.request.get(api).json()['revision']==state['revision']
     events=page.request.get(url+'/api/audit')
     assert events.status==200
     rows=events.json()
