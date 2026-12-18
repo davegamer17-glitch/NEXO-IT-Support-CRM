@@ -39,5 +39,21 @@ with sync_playwright() as pw:
     assert viewer.locator('.primary').count()==0
     assert put(viewer,viewer.request.get(api).json()['token'],1)==403
     assert viewer.request.get(api).json()['revision']==1
+    assert viewer.request.get(url+'/api/audit').status==403
+    tech=login('tecnico',environ['TECH_PASS']) if environ.get('TECH_PASS') else None
+    if tech:
+        state=tech.request.get(api).json()
+        assert state['editor'] is True
+        assert put(tech,state['token'],state['revision'])==200
+        assert tech.request.get(url+'/api/audit').status==403
+    events=page.request.get(url+'/api/audit')
+    assert events.status==200
+    rows=events.json()
+    assert any(r['usuario']=='consulta' and r['resultado']=='DENIED' for r in rows)
+    assert any(r['usuario']=='david' and r['resultado']=='CONFLICT' for r in rows)
+    assert any(r['usuario']=='david' and r['resultado']=='SUCCESS' for r in rows)
+    if tech:
+        assert any(r['usuario']=='tecnico' and r['resultado']=='SUCCESS' for r in rows)
+    assert page.request.get(url+'/diagnostico.html').status==200
     browser.close()
     print('OK · acceso, escritura, recarga, conflicto 409, lectura y bloqueo 403')
