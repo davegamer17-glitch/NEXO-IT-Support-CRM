@@ -55,5 +55,15 @@ with sync_playwright() as pw:
     if tech:
         assert any(r['usuario']=='tecnico' and r['resultado']=='SUCCESS' for r in rows)
     assert page.request.get(url+'/diagnostico.html').status==200
+    assert viewer.request.get(url+'/api/health').status==403
+    if tech:
+        assert tech.request.get(url+'/api/health').status==403
+    health=page.request.get(url+'/api/health')
+    assert health.status==200 and health.json()['database']=='UP'
+    spec=page.request.get(url+'/v3/api-docs')
+    assert spec.status==200 and '/api/audit' in spec.json()['paths']
+    page.goto(url+'/administracion.html')
+    page.get_by_text('Servidor: UP',exact=False).wait_for()
+    page.locator('#events tr').first.wait_for()
     browser.close()
     print('OK · acceso, escritura, recarga, conflicto 409, lectura y bloqueo 403')
