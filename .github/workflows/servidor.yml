@@ -1,0 +1,30 @@
+name: Integracion servidor
+on: [push, pull_request]
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DB_PASS: ci-db-only
+      ADMIN_PASS: ci-admin-only
+      VIEW_PASS: ci-view-only
+      TECH_PASS: ci-tech-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: docker compose up -d --build
+      - run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/login >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - run: python prueba_servidor.py
+      - if: failure()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down -v
