@@ -1,4 +1,26 @@
-# NEXO 4.0 · Soporte IT y CRM
+# NEXO 5.0 Professional · Soporte IT y CRM (candidato a versión)
+
+Proyecto personal de David Quiñones con asistencia de IA. Prototipo educativo local, no destinado a producción.
+
+## Instalación y comprobación en Windows
+1. Conserva NEXO 4.0 y sus datos. Detén su servidor con Detener.bat.
+2. Descarga esta rama como ZIP y extrae en una carpeta nueva NEXO5. No copies .env ni reutilices el volumen anterior para una prueba limpia.
+3. Abre Docker Desktop y ejecuta Iniciar.bat. Genera credenciales locales para david, tecnico y consulta. No compartas .env ni capturas con contraseñas.
+4. Abre http://localhost:8080 e inicia sesión como david. Guarda una primera modificación para inicializar los datos.
+5. Comprueba el laboratorio N1, Administración, auditoría y Swagger. Prueba tecnico (incidencias e inventario) y consulta (solo lectura).
+6. Detener.bat conserva los datos. No uses docker compose down -v en una instancia con datos útiles.
+
+## Seguridad y alcance
+- Administrador: edición general, auditoría, estado de servicios e inventario de cuentas.
+- Técnico: edición de incidencias e inventario tras inicialización por administrador.
+- Consulta: lectura. Las restricciones se comprueban en el servidor.
+- Las tres cuentas son locales y fijas; sus claves se gestionan en .env y se aplican al recrear el contenedor. No hay alta/baja dinámica ni gestión de sesiones avanzada.
+- Monitorización básica de Java y PostgreSQL cada 30 segundos en el panel; no hay alertas externas.
+- OpenAPI: /v3/api-docs; Swagger: /swagger-ui/index.html.
+- GitHub Actions ejecuta pruebas del laboratorio y de integración con una base aislada. Consulta el resultado del último commit antes de instalar. La instalación Windows requiere validación manual.
+- La demo pública anterior sigue siendo la versión 4; no contiene el servidor ni los nuevos permisos.
+
+## Documentación histórica de NEXO 4.0
 
 Proyecto personal de David Quiñones con asistencia de IA. [Probar la demo pública de la versión 4](https://nexo-soporte-dq.bubblylyre16.chatgpt.site)
 ![Panel de NEXO con filtros de prioridad y plazos de resolución](docs/panel.png)
