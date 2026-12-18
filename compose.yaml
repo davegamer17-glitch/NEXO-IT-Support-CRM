@@ -20,6 +20,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${DB_PASS}
       ADMIN_PASS: ${ADMIN_PASS:?Falta clave}
       VIEW_PASS: ${VIEW_PASS:?Falta clave}
+      TECH_PASS: ${TECH_PASS:-}
     depends_on:
       db:
         condition: service_healthy
