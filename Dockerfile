@@ -6,7 +6,7 @@ FROM maven:3.9-eclipse-temurin-21 AS java
 WORKDIR /project
 COPY pom.xml .
 COPY src src
-COPY --from=ui /ui/index.html /ui/app.js /ui/style.css src/main/resources/static/
+COPY --from=ui /ui/index.html /ui/app.js /ui/style.css /ui/diagnostico.html /ui/security.html /ui/windows.html /ui/noc.html src/main/resources/static/
 RUN mvn -B package
 FROM eclipse-temurin:21-jre
 COPY --from=java /project/target/nexo-4.0.jar /app.jar

@@ -28,14 +28,14 @@ function sla(x:Ticket,clock:number){
  return mins<=0?'Vencido':Math.floor(mins/60)+' h '+mins%60+' min'
 }
 const root=createRoot(document.getElementById('root')!)
-let revision=0,token='',editor=true
+let revision=0,token='',editor=true,role='ADMIN'
 async function start(){
  let data=demo
  if(local) data=JSON.parse(localStorage.getItem('nexo2')||'null')||demo
  else {
   const res=await fetch('/api/data',{headers:{Accept:'application/json'}})
   const info=await res.json()
-  revision=info.revision; token=info.token; editor=info.editor
+  revision=info.revision; token=info.token; editor=info.editor; role=info.role|| (editor?'ADMIN':'VIEW')
   if(revision)data=JSON.parse(info.payload)
  }
  data.guides??=guides;data.assets??=[]; data.tickets.forEach(x=>{x.created??=0;x.closed??=0})
@@ -100,11 +100,11 @@ function App({initial}:{initial:Data}){
  const total=db.tickets.length||1
  const colors=['#2871f1','#efa34b','#0a9a82','#d84651']
  const linked=(x:Ticket)=><button type="button" className="link" key={x.id} onClick={()=>{nav(0);open(db.tickets.indexOf(x))}}>#{x.id} · {x.title} · {states[x.s]}</button>
- return <><aside><h2>◈ Nexo <small>4.0</small></h2><nav>{names.map((n,i)=><button key={i} className={page===i?'on':''} onClick={()=>nav(i)}>{n}</button>)}</nav>
- <footer>David Quiñones<br/>{local?'Demo interactiva':editor?'Administrador':'Solo lectura'}
+ return <><aside><h2>◈ Nexo <small>6.0</small></h2><nav>{names.map((n,i)=><button key={i} className={page===i?'on':''} onClick={()=>nav(i)}>{n}</button>)}</nav>
+ <footer>David Quiñones<br/>{local?'Demo interactiva':role==='TECH'?'Técnico':editor?'Administrador':'Solo lectura'}
  {local?<button onClick={()=>{if(confirm('¿Restaurar los ejemplos y descartar los cambios locales de Nexo?')){localStorage.removeItem('nexo2');location.reload()}}}>Restaurar demo</button>:<a href="/logout">Salir</a>}</footer></aside>
  <main><header><div><small>SOPORTE IT　 /　 MADRID</small><h1>{page?names[page]:'Panel de incidencias'}</h1></div>
- {editor&&<button className="primary" onClick={()=>open(-1)}>+ {['Nueva incidencia','Nuevo cliente','Nuevo equipo','Nueva guía'][page]}</button>}</header>
+ {(editor&&(role!=='TECH'||(revision>0&&(page===0||page===2))))&&<button className="primary" onClick={()=>open(-1)}>+ {['Nueva incidencia','Nuevo cliente','Nuevo equipo','Nueva guía'][page]}</button>}</header>
  <p>{local?'Demo con datos ficticios. Los cambios se guardan en este navegador.':'Entorno local · Utiliza datos de prueba.'}</p>
  {!page&&<section><article><h3>Estado de incidencias</h3><div className="chart">
  <button aria-label="Todas" className="ring" onClick={reset} style={{background:'conic-gradient(#2871f1 '+100*counts[0]/total+'%, #efa34b 0 '+100*(counts[0]+counts[1])/total+'%, #0a9a82 0)'}}><b>{db.tickets.length}<small>Todas</small></b></button>
@@ -124,16 +124,16 @@ function App({initial}:{initial:Data}){
  {![tickets,clients,assets,articles][page].length&&<p>Sin resultados. Prueba a limpiar los filtros.</p>}</article></main>
  {id>=-1&&<div className="shade"><dialog open key={page+'-'+id}><form onSubmit={e=>{e.preventDefault();save(e.currentTarget)}}>
  <header><h2>{page===3?'Guía de soporte':page===2?'Ficha de equipo':page?'Ficha de cliente':t?'Incidencia #'+t.id:'Nueva incidencia'}</h2><button disabled={busy} type="button" onClick={()=>open(-2)}>Cerrar</button></header>
- <fieldset disabled={!editor||busy}>
+ <fieldset disabled={!editor||busy||(role==='TECH'&&(revision===0||(page!==0&&page!==2)))}>
  {page===3?<>{field('title','Título',guide?.title)}{field('topic','Categoría',guide?.topic)}<label>Pasos<textarea required name="steps" style={{minHeight:220}} maxLength={4000} defaultValue={guide?.steps}/></label></>:page===2?<>{field('code','Código',a?.[0])}{field('model','Equipo o modelo',a?.[1])}{select('client','Cliente',db.clients.map(x=>x[0]),+(a?.[2]||0))}{select('condition','Estado',equipment,+(a?.[3]||0))}{field('owner','Persona asignada',a?.[4])}</>:page?<>{field('company','Empresa',c?.[0])}{field('contact','Contacto',c?.[1])}{field('email','Correo',c?.[2],'email')}{field('phone','Teléfono',c?.[3],'tel')}<label>Notas<textarea name="notes" defaultValue={c?.[4]}/></label></>:
  <>{field('title','Asunto',t?.title)}{select('client','Cliente',db.clients.map(x=>x[0]),t?.c)}{select('priority','Prioridad',priorities,t?.p??1)}{field('owner','Técnico responsable',t?.owner)}{select('status','Estado',states,t?.s)}
  {t?.created?<p>Objetivo · {new Date(t.created+limits[t.p]*hour).toLocaleString('es-ES')}</p>:null}
- {t?.log.map((n,i)=><p key={i}>{n}</p>)}{editor&&<label>Consultar una guía<select defaultValue="" onChange={e=>{
+ {t?.log.map((n,i)=><p key={i}>{n}</p>)}{(editor&&(role!=='TECH'||(revision>0&&(page===0||page===2))))&&<label>Consultar una guía<select defaultValue="" onChange={e=>{
  const box=e.currentTarget.form!.elements.namedItem('reference') as HTMLOutputElement
  box.value=db.guides[Number(e.target.value)]?.steps||''
  }}><option value="-1">Elegir guía</option>{db.guides.map((g,i)=><option key={i} value={i}>{g.title}</option>)}</select><output name="reference" style={{whiteSpace:'pre-wrap'}}/></label>}
- {editor&&<label>{t?'Nota o solución':'Descripción'}<textarea maxLength={1500} name="note"/></label>}</>}
- {editor&&<button className="primary">Guardar</button>}</fieldset>
+ {(editor&&(role!=='TECH'||(revision>0&&(page===0||page===2))))&&<label>{t?'Nota o solución':'Descripción'}<textarea maxLength={1500} name="note"/></label>}</>}
+ {(editor&&(role!=='TECH'||(revision>0&&(page===0||page===2))))&&<button className="primary">Guardar</button>}</fieldset>
  {page===1&&c&&<><h3>Equipos</h3>{db.assets.filter(x=>+x[2]===id).map(x=><p key={x[0]}>{x[0]} · {x[1]} · {equipment[+x[3]]}</p>)}<h3>Incidencias · guarda antes de abrir otra ficha</h3>{db.tickets.filter(x=>x.c===id).map(linked)}</>}
  </form></dialog></div>}</>
 }

@@ -39,5 +39,43 @@ with sync_playwright() as pw:
     assert viewer.locator('.primary').count()==0
     assert put(viewer,viewer.request.get(api).json()['token'],1)==403
     assert viewer.request.get(api).json()['revision']==1
+    assert viewer.request.get(url+'/api/audit').status==403
+    tech=login('tecnico',environ['TECH_PASS']) if environ.get('TECH_PASS') else None
+    if tech:
+        state=tech.request.get(api).json()
+        assert state['editor'] is True
+        assert put(tech,state['token'],state['revision'])==200
+        assert tech.request.get(url+'/api/audit').status==403
+    assert viewer.request.get(url+'/api/users').status==403
+    accounts=page.request.get(url+'/api/users')
+    assert accounts.status==200
+    assert all(set(a)=={'username','role'} for a in accounts.json())
+    if tech:
+        assert tech.request.get(url+'/api/users').status==403
+        state=tech.request.get(api).json()
+        changed=json.loads(state['payload'])
+        changed['guides']=[]
+        assert changed!=json.loads(state['payload'])
+        assert tech.request.put(api,headers={'X-CSRF-TOKEN':state['token']},data={'revision':state['revision'],'data':changed}).status==403
+        assert tech.request.get(api).json()['revision']==state['revision']
+    events=page.request.get(url+'/api/audit')
+    assert events.status==200
+    rows=events.json()
+    assert any(r['usuario']=='consulta' and r['resultado']=='DENIED' for r in rows)
+    assert any(r['usuario']=='david' and r['resultado']=='CONFLICT' for r in rows)
+    assert any(r['usuario']=='david' and r['resultado']=='SUCCESS' for r in rows)
+    if tech:
+        assert any(r['usuario']=='tecnico' and r['resultado']=='SUCCESS' for r in rows)
+    assert page.request.get(url+'/diagnostico.html').status==200
+    assert viewer.request.get(url+'/api/health').status==403
+    if tech:
+        assert tech.request.get(url+'/api/health').status==403
+    health=page.request.get(url+'/api/health')
+    assert health.status==200 and health.json()['database']=='UP'
+    spec=page.request.get(url+'/v3/api-docs')
+    assert spec.status==200 and '/api/audit' in spec.json()['paths']
+    page.goto(url+'/administracion.html')
+    page.get_by_text('Servidor: UP',exact=False).wait_for()
+    page.locator('#events tr').first.wait_for()
     browser.close()
     print('OK · acceso, escritura, recarga, conflicto 409, lectura y bloqueo 403')

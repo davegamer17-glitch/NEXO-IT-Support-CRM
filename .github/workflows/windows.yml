@@ -1,0 +1,23 @@
+name: Capturas Windows y NOC de solo lectura
+on: [push, pull_request]
+jobs:
+  collector:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ejecutar recolector y validar esquema sin publicar datos
+        shell: powershell
+        run: |
+          & .\windows\Collect-Windows.ps1
+          $capture = Get-ChildItem -LiteralPath 'windows-reports' -Filter '*.json' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (-not $capture) { throw 'No se produjo una captura' }
+          node prueba_windows_smoke.cjs $capture.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'La captura no es compatible con la interfaz' }
+      - name: Validar captura de red local sin pings ni DNS
+        shell: powershell
+        run: |
+          & .\windows\Collect-Network.ps1 -SkipGatewayProbe
+          $capture = Get-ChildItem -LiteralPath 'network-reports' -Filter '*.json' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (-not $capture) { throw 'No se produjo una captura de red' }
+          node prueba_noc_smoke.cjs $capture.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'La captura no es compatible con la interfaz NOC' }

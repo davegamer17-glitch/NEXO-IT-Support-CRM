@@ -2,3 +2,5 @@
 node_modules
 target
 .git
+windows-reports/
+network-reports/
