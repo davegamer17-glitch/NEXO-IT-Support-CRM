@@ -18,7 +18,7 @@ Detén NEXO 5 con su Detener.bat. Descarga esta rama como ZIP, extráela en una 
 
 ## Pruebas y portfolio
 
-`python -m pip install playwright`, `python -m playwright install chromium`, `python prueba_security.py`. Prueba de interfaz nueva: recepción, triaje, bloqueo de cierre prematuro, escalado, cierre, historial, persistencia, filtros, exportación y responsive. Revisar resultados de Actions y probar en el PC antes de afirmar que se ha validado la instalación Docker. Para entrevista: presentar un ejercicio completo con datos ficticios y explicar los límites.
+`python -m pip install playwright`, `python -m playwright install chromium`, `python prueba_security.py`. Comprobación de lógica local: `node prueba_security_smoke.cjs` (DOM simulado, no sustituye la prueba de navegador). Prueba de interfaz nueva: recepción, triaje, bloqueo de cierre prematuro, escalado, cierre, historial, persistencia, filtros, exportación y responsive. Revisar resultados de Actions y probar en el PC antes de afirmar que se ha validado la instalación Docker. Para entrevista: presentar un ejercicio completo con datos ficticios y explicar los límites.
 
 ## Roadmap Multiárea
 

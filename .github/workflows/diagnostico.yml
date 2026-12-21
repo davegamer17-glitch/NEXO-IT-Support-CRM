@@ -11,4 +11,5 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python prueba_diagnostico.py
+      - run: node prueba_security_smoke.cjs
       - run: python prueba_security.py
