@@ -100,7 +100,7 @@ function App({initial}:{initial:Data}){
  const total=db.tickets.length||1
  const colors=['#2871f1','#efa34b','#0a9a82','#d84651']
  const linked=(x:Ticket)=><button type="button" className="link" key={x.id} onClick={()=>{nav(0);open(db.tickets.indexOf(x))}}>#{x.id} · {x.title} · {states[x.s]}</button>
- return <><aside><h2>◈ Nexo <small>4.0</small></h2><nav>{names.map((n,i)=><button key={i} className={page===i?'on':''} onClick={()=>nav(i)}>{n}</button>)}</nav>
+ return <><aside><h2>◈ Nexo <small>5.0</small></h2><nav>{names.map((n,i)=><button key={i} className={page===i?'on':''} onClick={()=>nav(i)}>{n}</button>)}</nav>
  <footer>David Quiñones<br/>{local?'Demo interactiva':role==='TECH'?'Técnico':editor?'Administrador':'Solo lectura'}
  {local?<button onClick={()=>{if(confirm('¿Restaurar los ejemplos y descartar los cambios locales de Nexo?')){localStorage.removeItem('nexo2');location.reload()}}}>Restaurar demo</button>:<a href="/logout">Salir</a>}</footer></aside>
  <main><header><div><small>SOPORTE IT　 /　 MADRID</small><h1>{page?names[page]:'Panel de incidencias'}</h1></div>
