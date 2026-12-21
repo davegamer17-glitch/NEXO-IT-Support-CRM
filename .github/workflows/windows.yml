@@ -1,0 +1,15 @@
+name: Captura Windows de solo lectura
+on: [push, pull_request]
+jobs:
+  collector:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ejecutar recolector y validar esquema sin publicar datos
+        shell: powershell
+        run: |
+          & .\windows\Collect-Windows.ps1
+          $capture = Get-ChildItem -LiteralPath 'windows-reports' -Filter '*.json' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (-not $capture) { throw 'No se produjo una captura' }
+          node prueba_windows_smoke.cjs $capture.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'La captura no es compatible con la interfaz' }

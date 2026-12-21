@@ -1,8 +1,20 @@
-# NEXO 6.0 Multiárea — Fase 1: Security Control (candidato)
+# NEXO 6.0 Multiárea — Security Control y Sistemas Windows (candidato)
 
 Proyecto personal de David Quiñones con asistencia de IA. Esta rama parte de NEXO 5.0 Professional y conserva sus funciones de soporte IT/CRM. La rama 5.0 y main no se modifican.
 
-## Novedad: laboratorio de operaciones de seguridad física
+## Fase 2: Sistemas Windows (captura local y diagnóstico N1)
+
+**Prueba sin Docker:** descarga esta rama como ZIP, descomprímela en una carpeta nueva (por ejemplo NEXO6-Windows) sin tocar la anterior. Abre `web/windows.html` en Chrome o Edge. Pulsa Cargar ejemplo simulado para conocer la interfaz. Para obtener una captura local, revisa `windows/Collect-Windows.ps1` y ejecuta `RecogerWindows.bat` en Windows sin elevación. Genera un JSON en `windows-reports/` (ignorado por Git y Docker). Importa el archivo en la página, revisa las métricas y exporta el informe mediante Imprimir / PDF. No se guarda automáticamente ni se envía al servidor. Si una política de ejecución bloquea el script, no cambies la política global; revisa el aviso y consulta antes de desbloquear el archivo descargado. El BAT usa RemoteSigned únicamente para su proceso PowerShell; las políticas de organización prevalecen.
+
+La captura es una instantánea (no streaming) de CPU CIM, memoria física (aproximación mediante memoria libre), discos fijos, seis servicios locales, cantidad de adaptadores activos y hasta 100 eventos recientes por canal (System/Application, niveles crítico, error y advertencia durante las últimas 24 horas, con hasta 10 detalles por canal, sin mensajes/usuarios/host/IP). Se indica ausencia de datos o permisos, y superar un umbral solo sugiere revisión. Los proveedores de eventos y la versión de Windows pueden revelar características del equipo: revisa los archivos e informes antes de compartirlos. Se crea exclusivamente el archivo de captura, no se cambian servicios, usuarios, red ni permisos. Sin conexión remota ni recopilación de credenciales. La vista importada no certifica el origen de un JSON manualmente alterado.
+
+**Laboratorio:** cinco casos ficticios (lentitud, disco, conectividad, servicio y permisos) con comprobaciones y nota, exportables a TXT. No ejecuta comandos ni modifica cuentas. La gestión real de AD, PowerShell de administración, RDP, copias de seguridad y telemetría continua quedan pendientes. No afirmar experiencia profesional.
+
+**Integración Docker:** el enlace Sistemas Windows se añade al panel junto a Security Control. Si quieres conservar la base de NEXO6 anterior, haz copia de su carpeta fuera del proyecto, detén el servidor con Detener.bat y copia únicamente los archivos `web/index.html`, `web/windows.html`, `Dockerfile`, `RecogerWindows.bat`, las carpetas nuevas `windows/` y las exclusiones `.gitignore` y `.dockerignore` a la carpeta NEXO6 original, sin copiar ni borrar .env, sin renombrar la carpeta y sin borrar volúmenes. Ejecuta Iniciar.bat para recompilar. Alternativamente inicia desde una nueva carpeta por separado con volumen nuevo, después de detener la instancia que ocupa el puerto 8080. Para conservar el historial Security Control usa el mismo navegador y el mismo origen, sin restaurar la simulación.
+
+**Pruebas:** `node prueba_windows_smoke.cjs` (lógica y DOM simulado), `python prueba_windows.py` (Chrome/Chromium con Playwright, importación de datos sintéticos, BOM, rechazo de JSON y descarga TXT), CI de Windows ejecuta el recolector en una máquina temporal e importa su esquema sin publicar datos. La ejecución en tu PC se comprueba por separado. Security Control y el servidor pasaron Actions en el commit anterior 1815fb36; no es resultado del código nuevo. El ejercicio de recepción, escalado, cierre y exportación CSV se comprobó manualmente en Windows, con PDF indicado por el usuario.
+
+## Fase 1: laboratorio de operaciones de seguridad física
 
 Desde el panel principal, abre **Security Control**. También puedes abrir `web/security.html` directamente en Chrome o Edge, sin Docker. Es una simulación educativa, independiente de la base PostgreSQL: las señales, instalaciones y actuaciones son ficticias, se guardan en localStorage del navegador y no se aplican los roles del servidor al ejercicio. No conecta a cámaras, centrales de alarma, policía, clientes ni SIEM; no introducir datos reales. El historial local es editable por el usuario del navegador y no equivale a una auditoría de producción.
 
@@ -24,7 +36,7 @@ Detén NEXO 5 con su Detener.bat. Descarga esta rama como ZIP, extráela en una 
 
 - Soporte IT/CRM y diagnóstico N1: base heredada de 5.0.
 - Security Control: primera versión simulada (esta rama); integración con backend y auditoría/roles reales pendientes.
-- Sistemas Windows/Linux: pendiente.
+- Sistemas Windows: captura local de solo lectura y laboratorio N1 (esta fase). Integración continua, administración real y Linux: pendientes.
 - SOC y SIEM (Wazuh), redes/NOC, QA, CRM avanzado, DevOps y análisis: pendientes; no afirmar integración o experiencia real.
 
 ---
