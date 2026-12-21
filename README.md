@@ -1,7 +1,18 @@
-# NEXO 6.0 Multiárea — Security Control y Sistemas Windows (candidato)
+# NEXO 6.0 Multiárea — Security Control, Sistemas Windows y Redes/NOC (candidato)
 
 Proyecto personal de David Quiñones con asistencia de IA. Esta rama parte de NEXO 5.0 Professional y conserva sus funciones de soporte IT/CRM. La rama 5.0 y main no se modifican.
 
+## Fase 3: Redes y NOC (diagnóstico IPv4 puntual)
+ 
+Descarga y extrae el ZIP en una carpeta nueva, sin borrar NEXO6 ni sus datos. Para empezar sin Docker, abre `web/noc.html`, pulsa **Cargar ejemplo simulado** y después **Simular recuperación**: el ejemplo de APIPA y ausencia de ruta cambia a un escenario ficticio con conectividad restaurada; la comparación muestra dos muestras. Para obtener datos reales en tu Windows, revisa `windows/Collect-Network.ps1` y ejecuta `RecogerRed.bat` sin elevación. Si Windows bloquea el .ps1 descargado, revisa el código y la procedencia; solo en un equipo propio y de confianza se puede desbloquear ese archivo concreto desde Propiedades, sin cambiar la política global. El BAT consulta si quieres incluir una prueba DNS externa (S/N, por defecto N). El JSON se crea en `network-reports/`, ignorado por Git y Docker. Importa una o dos capturas del mismo equipo y revisa el diagnóstico. Imprimir / PDF genera un informe local.
+ 
+- Inventario de adaptadores visibles, con identificadores de sesión NIC-01, NIC-02, etc., estado, velocidad negociada, cantidades IPv4/APIPA, servidores DNS IPv4 y rutas IPv4 por defecto. No exporta direcciones IP, MAC, nombres de equipo/interfaces, ni direcciones de resolvedores. Las referencias NIC pueden variar entre ejecuciones.
+- Prueba ICMP acotada: hasta dos pings de un segundo hacia una única puerta IPv4 configurada de un adaptador activo, elegida orientativamente por métrica de ruta + interfaz. Sin escaneo ni pruebas contra otros equipos. La falta de respuesta puede deberse a filtrado y dos observaciones no prueban SLA ni disponibilidad continua. CI omite pings y DNS. La consulta opcional A de example.com utiliza el resolvedor configurado; no guarda direcciones ni respuesta detallada. No equivale a verificar acceso general a Internet o IPv6.
+- Modo muestra local/importada y modo simulado identificados; las muestras se conservan solo en memoria de la página. El importador no autentica el origen de un JSON manualmente alterado. La comparación no debe usarse con capturas de equipos diferentes.
+- Laboratorio NOC de cinco casos ficticios (puerta de enlace, DNS, APIPA, enlace, latencia): comprobaciones, prioridad, decisión y descarga TXT. No cambia configuración, ejecuta comandos ni administra dispositivos. El diagnóstico no demuestra una causa ni aplica protocolos reales de una organización.
+- Para integrar con la instalación NEXO6 existente, haz copia de su carpeta fuera del proyecto, detén Docker usando Detener.bat y copia los nuevos `web/noc.html`, `web/index.html`, `Dockerfile`, `RecogerRed.bat`, `windows/Collect-Network.ps1`, `.gitignore` y `.dockerignore` a las rutas correspondientes, sin sobrescribir .env ni eliminar volúmenes. Ejecuta Iniciar.bat para recompilar. No hace falta Docker para probar esta fase.
+- Pruebas: `node prueba_noc_smoke.cjs` (DOM simulado), `python prueba_noc.py` (Playwright), y CI Windows valida el esquema de una captura local sin publicar datos ni ejecutar pruebas de red. Las tres suites de la fase Windows pasaron en el commit anterior babcb03; en el PC del usuario se comprobó la captura real y el laboratorio TXT. No son resultados de esta fase.
+ 
 ## Fase 2: Sistemas Windows (captura local y diagnóstico N1)
 
 **Prueba sin Docker:** descarga esta rama como ZIP, descomprímela en una carpeta nueva (por ejemplo NEXO6-Windows) sin tocar la anterior. Abre `web/windows.html` en Chrome o Edge. Pulsa Cargar ejemplo simulado para conocer la interfaz. Para obtener una captura local, revisa `windows/Collect-Windows.ps1` y ejecuta `RecogerWindows.bat` en Windows sin elevación. Genera un JSON en `windows-reports/` (ignorado por Git y Docker). Importa el archivo en la página, revisa las métricas y exporta el informe mediante Imprimir / PDF. No se guarda automáticamente ni se envía al servidor. Si una política de ejecución bloquea el script, no cambies la política global; revisa el aviso y consulta antes de desbloquear el archivo descargado. El BAT usa RemoteSigned únicamente para su proceso PowerShell; las políticas de organización prevalecen.
@@ -37,7 +48,8 @@ Detén NEXO 5 con su Detener.bat. Descarga esta rama como ZIP, extráela en una 
 - Soporte IT/CRM y diagnóstico N1: base heredada de 5.0.
 - Security Control: primera versión simulada (esta rama); integración con backend y auditoría/roles reales pendientes.
 - Sistemas Windows: captura local de solo lectura y laboratorio N1 (esta fase). Integración continua, administración real y Linux: pendientes.
-- SOC y SIEM (Wazuh), redes/NOC, QA, CRM avanzado, DevOps y análisis: pendientes; no afirmar integración o experiencia real.
+- Redes/NOC: captura IPv4 puntual, comparación y laboratorio educativo (esta fase). Monitorización continua, switches y equipos remotos: pendientes.
+- SOC y SIEM (Wazuh), QA, CRM avanzado, DevOps y análisis: pendientes; no afirmar integración o experiencia real.
 
 ---
 

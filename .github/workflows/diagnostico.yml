@@ -1,4 +1,4 @@
-name: Diagnostico N1, Security Control y Windows
+name: Diagnostico N1, Security Control, Windows y NOC
 on: [push, pull_request]
 jobs:
   smoke:
@@ -15,3 +15,5 @@ jobs:
       - run: python prueba_security.py
       - run: node prueba_windows_smoke.cjs
       - run: python prueba_windows.py
+      - run: node prueba_noc_smoke.cjs
+      - run: python prueba_noc.py
