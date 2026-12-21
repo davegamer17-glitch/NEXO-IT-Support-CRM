@@ -1,4 +1,4 @@
-name: Diagnostico N1
+name: Diagnostico N1 y Security Control
 on: [push, pull_request]
 jobs:
   smoke:
@@ -11,3 +11,4 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python prueba_diagnostico.py
+      - run: python prueba_security.py

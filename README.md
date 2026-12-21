@@ -1,3 +1,34 @@
+# NEXO 6.0 Multiárea — Fase 1: Security Control (candidato)
+
+Proyecto personal de David Quiñones con asistencia de IA. Esta rama parte de NEXO 5.0 Professional y conserva sus funciones de soporte IT/CRM. La rama 5.0 y main no se modifican.
+
+## Novedad: laboratorio de operaciones de seguridad física
+
+Desde el panel principal, abre **Security Control**. También puedes abrir `web/security.html` directamente en Chrome o Edge, sin Docker. Es una simulación educativa, independiente de la base PostgreSQL: las señales, instalaciones y actuaciones son ficticias, se guardan en localStorage del navegador y no se aplican los roles del servidor al ejercicio. No conecta a cámaras, centrales de alarma, policía, clientes ni SIEM; no introducir datos reales. El historial local es editable por el usuario del navegador y no equivale a una auditoría de producción.
+
+1. Genera una señal sintética (intrusión, acceso, fallo de cámara, alarma técnica o mantenimiento).
+2. Filtra por instalación/ID, prioridad o estado. Revisa contexto y marca comprobaciones simuladas.
+3. Guarda una nota y pasa a verificación. Clasifica y justifica la decisión; si confirmas un incidente ficticio, escala antes de cerrarlo. Para cerrar, se exige clasificación y las tres comprobaciones.
+4. Consulta la cronología, exporta la cola filtrada a CSV o imprime el caso seleccionado en PDF desde el navegador.
+5. Recarga para comprobar persistencia; Restaurar simulación solo borra los ejercicios de este módulo en el navegador.
+
+## Instalación segura en Windows
+
+Detén NEXO 5 con su Detener.bat. Descarga esta rama como ZIP, extráela en una carpeta nueva llamada NEXO6 (no reutilices la carpeta ni el .env de NEXO5 y no borres volúmenes). Abre Docker Desktop, ejecuta Iniciar.bat y accede en http://localhost:8080. También puedes probar el laboratorio sin Docker abriendo web/security.html. La primera compilación requiere conexión a internet. Si cambias de versión, conserva los datos y credenciales anteriores; no uses docker compose down -v. No compartas contraseñas.
+
+## Pruebas y portfolio
+
+`python -m pip install playwright`, `python -m playwright install chromium`, `python prueba_security.py`. Prueba de interfaz nueva: recepción, triaje, bloqueo de cierre prematuro, escalado, cierre, historial, persistencia, filtros, exportación y responsive. Revisar resultados de Actions y probar en el PC antes de afirmar que se ha validado la instalación Docker. Para entrevista: presentar un ejercicio completo con datos ficticios y explicar los límites.
+
+## Roadmap Multiárea
+
+- Soporte IT/CRM y diagnóstico N1: base heredada de 5.0.
+- Security Control: primera versión simulada (esta rama); integración con backend y auditoría/roles reales pendientes.
+- Sistemas Windows/Linux: pendiente.
+- SOC y SIEM (Wazuh), redes/NOC, QA, CRM avanzado, DevOps y análisis: pendientes; no afirmar integración o experiencia real.
+
+---
+
 # NEXO 5.0 Professional · Soporte IT y CRM (candidato a versión)
 
 Proyecto personal de David Quiñones con asistencia de IA. Prototipo educativo local, no destinado a producción.
